@@ -180,18 +180,14 @@ impl Chessboard {
   }
 
   pub fn get_king_position(&self, color: Color) -> Option<Position> {
-    self.get_all_positions().into_iter().find(|&position| {
+    self.positions().find(|&position| {
       matches!(self.get_piece(position), Some(piece @ Piece::King(_)) if piece.color() == &color)
     })
   }
 
-  pub fn get_all_positions(&self) -> Vec<Position> {
-    let mut positions = Vec::new();
-    for x in 0..BOARD_SIZE {
-      for y in 0..BOARD_SIZE {
-        positions.push(Position::new(x, y).unwrap());
-      }
-    }
-    positions
+  pub fn positions(&self) -> impl Iterator<Item = Position> {
+    (0..BOARD_SIZE).flat_map(|row| {
+      (0..BOARD_SIZE).map(move |col| Position::new(row, col).unwrap())
+    })
   }
 }

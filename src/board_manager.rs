@@ -166,21 +166,12 @@ impl BoardManager {
       return false;
     };
 
-    for position in self.chessboard.get_all_positions() {
-      if self.chessboard.is_position_empty(position) {
-        continue;
-      }
-      let piece = self.chessboard.get_piece(position).unwrap();
-
-      if piece.is_of_color(current_player_color)
+    self.chessboard.positions().any(|from| {
+      self.can_player_move_piece_at(from, current_player_color)
         && self
-          .can_apply_move(position, king_position, current_player_color)
+          .can_apply_move(from, king_position, current_player_color)
           .is_ok()
-      {
-        return true;
-      }
-    }
-    false
+    })
   }
 
   pub fn upgrade_piece(

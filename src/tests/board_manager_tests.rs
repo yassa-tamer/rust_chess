@@ -149,6 +149,29 @@ mod tests {
   }
 
   #[test]
+  fn black_rook_gives_check_after_blocker_moves() {
+    use crate::pieces::{King, Rook};
+
+    let mut board: ChessboardType = from_fn(|_| from_fn(|_| None));
+    board[7][0] = Some(Piece::King(King::new(Color::White)));
+    board[7][7] = Some(Piece::Rook(Rook::new(Color::Black)));
+    board[7][3] = Some(Piece::Rook(Rook::new(Color::White)));
+    let mut manager = BoardManager::new(Chessboard::new(board, vec![], vec![]));
+
+    let position = |row, col| Position::new(row, col).unwrap();
+    let blocked =
+      manager.move_piece(position(7, 7), position(7, 6), Color::Black);
+    assert_eq!(blocked, Ok(MoveResult::None));
+
+    manager
+      .move_piece(position(7, 3), position(6, 3), Color::White)
+      .unwrap();
+    let check =
+      manager.move_piece(position(7, 6), position(7, 7), Color::Black);
+    assert_eq!(check, Ok(MoveResult::CheckKing));
+  }
+
+  #[test]
   fn test_king_check_after_move() {
     use crate::pieces::{King, Rook};
 
