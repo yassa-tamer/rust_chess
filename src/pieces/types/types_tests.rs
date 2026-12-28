@@ -1,3 +1,4 @@
+use crate::errors::PositionError;
 use crate::pieces::types::color::Color;
 use crate::pieces::types::move_direction::{
   Direction, MovementPattern, Offset,
@@ -25,6 +26,42 @@ fn test_position_from_str() {
   let pos = Position::from_str("3A").unwrap();
   assert_eq!(pos.x(), 2); // 3 - 1 = 2
   assert_eq!(pos.y(), 0); // A - 1 = 0
+}
+
+#[test]
+fn test_position_from_str_non_digit_row() {
+  // "AB" — first char is not a digit, should return Err
+  assert_eq!(Position::from_str("AB"), Err(PositionError::InvalidFormat));
+}
+
+#[test]
+fn test_position_from_str_zero_row() {
+  // "0A" — row 0 is invalid (valid rows are 1-8), should return Err
+  assert_eq!(Position::from_str("0A"), Err(PositionError::InvalidFormat));
+}
+
+#[test]
+fn test_position_from_str_lowercase_col() {
+  // "1a" — lowercase column letter, should return Err
+  assert_eq!(Position::from_str("1a"), Err(PositionError::InvalidFormat));
+}
+
+#[test]
+fn test_position_from_str_non_alpha_col() {
+  // "1!" — non-letter column, should return Err
+  assert_eq!(Position::from_str("1!"), Err(PositionError::InvalidFormat));
+}
+
+#[test]
+fn test_position_from_str_out_of_range_col() {
+  // "1Z" — uppercase but beyond H, should return Err
+  assert_eq!(Position::from_str("1Z"), Err(PositionError::InvalidFormat));
+}
+
+#[test]
+fn test_position_from_str_row_nine() {
+  // "9A" — row 9 is out of range (valid: 1-8), should return Err
+  assert_eq!(Position::from_str("9A"), Err(PositionError::InvalidFormat));
 }
 
 #[test]
