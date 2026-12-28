@@ -180,14 +180,9 @@ impl Chessboard {
   }
 
   pub fn get_king_position(&self, color: Color) -> Option<Position> {
-    for position in self.get_all_positions() {
-      if let Some(piece) = self.get_piece(position) {
-        if matches!(piece, Piece::King(_)) && piece.color() == &color {
-          return Some(position);
-        }
-      }
-    }
-    None
+    self.get_all_positions().into_iter().find(|&position| {
+      matches!(self.get_piece(position), Some(piece @ Piece::King(_)) if piece.color() == &color)
+    })
   }
 
   pub fn get_all_positions(&self) -> Vec<Position> {

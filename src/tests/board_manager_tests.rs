@@ -3,6 +3,7 @@ mod tests {
   use crate::board_manager::BoardManager;
   use crate::chessboard::MoveResult;
   use crate::chessboard::{Chessboard, ChessboardType};
+  use crate::errors::MoveError;
   use crate::pieces::piece::Piece;
   use crate::pieces::types::{color::Color, position::Position};
   use crate::pieces::{Pawn, Queen};
@@ -36,7 +37,7 @@ mod tests {
     let target_pos = Position::new(5, 0).unwrap(); // A6
 
     let result = board_manager.move_piece(start_pos, target_pos, Color::White);
-    assert!(result.is_err()); // Should fail, as it's white's turn
+    assert_eq!(result.err(), Some(MoveError::NotYourPiece));
   }
 
   #[test]
